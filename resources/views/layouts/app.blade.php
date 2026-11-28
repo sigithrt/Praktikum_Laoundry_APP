@@ -42,12 +42,27 @@
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         <span>📊</span> Dashboard
                     </a>
-                    <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition opacity-70">
-                        <span>🏷️</span> Master Layanan <span class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded ml-auto text-slate-400">T2</span>
+
+                    <div class="pt-2 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Master & Data</div>
+
+                    <a href="{{ route('customers.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('customers.*') ? 'bg-indigo-600 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <span>👥</span> Pelanggan
                     </a>
-                    <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition opacity-70">
-                        <span>👥</span> Pelanggan <span class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded ml-auto text-slate-400">T2</span>
+
+                    <a href="{{ route('services.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('services.*') ? 'bg-indigo-600 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <span>🏷️</span> Layanan & Harga
                     </a>
+
+                    <a href="{{ route('branch-prices.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('branch-prices.*') ? 'bg-indigo-600 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <span>🏢</span> Harga Khusus Cabang
+                    </a>
+
+                    <a href="{{ route('payment-methods.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('payment-methods.*') ? 'bg-indigo-600 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <span>💳</span> Metode Pembayaran
+                    </a>
+
+                    <div class="pt-2 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Operasional</div>
+
                     <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition opacity-70">
                         <span>🧾</span> Order / POS <span class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded ml-auto text-slate-400">T3</span>
                     </a>
@@ -83,7 +98,7 @@
                     <!-- Branch Selector -->
                     <div class="flex items-center gap-3">
                         <div class="hidden sm:flex items-center text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            🏢 Lokasi Cabang:
+                            🏢 Cabang Aktif:
                         </div>
                         <form method="POST" action="{{ route('branch.switch') }}" class="flex items-center">
                             @csrf
@@ -116,12 +131,12 @@
                 <!-- Flash Status Alert -->
                 @if (session('status'))
                     <div class="mx-4 sm:mx-6 lg:mx-8 mt-4 p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-sm flex items-center justify-between">
-                        <span>{{ session('status') }}</span>
+                        <span class="flex items-center gap-2"><span>✅</span> {{ session('status') }}</span>
                     </div>
                 @endif
                 @if (session('error'))
                     <div class="mx-4 sm:mx-6 lg:mx-8 mt-4 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg text-sm flex items-center justify-between">
-                        <span>{{ session('error') }}</span>
+                        <span class="flex items-center gap-2"><span>⚠️</span> {{ session('error') }}</span>
                     </div>
                 @endif
 
