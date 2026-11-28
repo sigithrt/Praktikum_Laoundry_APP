@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\Branch;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -30,7 +32,24 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role_id' => fn () => Role::firstOrCreate(['name' => 'kasir'], ['description' => 'Kasir'])->id,
+            'is_active' => true,
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user) {
+            if ($user->branches()->count() === 0) {
+                $branch = Branch::firstOrCreate(
+                    ['code' => 'BPN'],
+                    ['name' => 'Cabang Balikpapan', 'is_active' => true]
+                );
+                $user->branches()->syncWithoutDetaching([
+                    $branch->id => ['is_default' => true],
+                ]);
+            }
+        });
     }
 
     /**
