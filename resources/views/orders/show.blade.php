@@ -48,6 +48,15 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+                @if ($canManage && $order->isReady())
+                    <form method="POST" action="{{ route('orders.complete', $order) }}">
+                        @csrf
+                        <button type="submit"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-600/25 transition">
+                            <span>Serah Terima (Selesai)</span>
+                        </button>
+                    </form>
+                @endif
                 <a href="{{ route('orders.receipt', ['order' => $order, 'paper' => '58']) }}" target="_blank"
                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-sm transition">
                     <span>Cetak Nota 58mm</span>
@@ -127,6 +136,21 @@
                                     @if ($item->item_notes)
                                         <div class="text-[11px] text-slate-500 mt-0.5">Catatan: {{ $item->item_notes }}</div>
                                     @endif
+                                    @if ($item->statusHistories->isNotEmpty())
+                                        <div class="mt-2 space-y-1 text-[11px] text-slate-500 border-l-2 border-indigo-200 pl-2.5">
+                                            @foreach ($item->statusHistories as $hist)
+                                                <div>
+                                                    <span class="font-semibold text-slate-700">
+                                                        {{ $hist->from_status ? (\App\Models\OrderItem::STATUS_LABELS[$hist->from_status] ?? $hist->from_status) . ' → ' : '' }}{{ \App\Models\OrderItem::STATUS_LABELS[$hist->to_status] ?? $hist->to_status }}
+                                                    </span>
+                                                    <span class="text-slate-400">({{ $hist->created_at?->format('d/m H:i') }} &bull; {{ $hist->changedBy?->name ?? '-' }})</span>
+                                                    @if ($hist->note)
+                                                        <span class="italic text-slate-600">— {{ $hist->note }}</span>
+                                                    @endif
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="px-6 py-4 text-right font-mono text-slate-700">
                                     {{ rtrim(rtrim((string) $item->quantity, '0'), '.') }} {{ $item->unit_snapshot }}
@@ -135,8 +159,8 @@
                                     Rp {{ number_format($item->unit_price, 0, ',', '.') }}
                                 </td>
                                 <td class="px-6 py-4 text-center">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 uppercase">
-                                        {{ $item->status }}
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
+                                        {{ $item->statusLabel() }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 text-right font-mono font-bold text-slate-900">

@@ -124,7 +124,7 @@ class OrderController extends Controller
             abort(403, 'Anda tidak memiliki akses ke order cabang lain.');
         }
 
-        $order->load(['customer', 'items.service', 'creator', 'branch']);
+        $order->load(['customer', 'items.service', 'items.statusHistories.changedBy', 'creator', 'branch']);
 
         return view('orders.show', compact('order', 'branch'));
     }

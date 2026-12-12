@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Models\Branch;
+use App\Models\ItemStatusHistory;
 use App\Models\Order;
 use App\Models\Service;
 use App\Models\User;
@@ -119,8 +120,19 @@ class CreateOrder
                 'created_by'              => $creator->id,
             ]);
 
-            // 5. Buat order items
-            $order->items()->createMany($itemsToCreate);
+            // 5. Buat order items beserta histori status awal dalam transaksi yang sama
+            $createdItems = $order->items()->createMany($itemsToCreate);
+
+            foreach ($createdItems as $createdItem) {
+                ItemStatusHistory::create([
+                    'order_item_id' => $createdItem->id,
+                    'from_status'   => null,
+                    'to_status'     => 'received',
+                    'note'          => 'Order diterima di kasir',
+                    'changed_by'    => $creator->id,
+                    'created_at'    => $now,
+                ]);
+            }
 
             return $order->load(['customer', 'items', 'creator', 'branch']);
         });

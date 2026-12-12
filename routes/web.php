@@ -5,6 +5,7 @@ use App\Http\Controllers\BranchPriceController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,11 @@ Route::middleware(['auth', 'branch.active'])->group(function () {
     Route::resource('orders', OrderController::class)->except(['destroy', 'edit', 'update']);
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+
+    // Produksi & Serah Terima
+    Route::get('/production', [ProductionController::class, 'index'])->name('production.index');
+    Route::post('/production/items/{orderItem}/status', [ProductionController::class, 'updateItemStatus'])->name('production.items.status');
+    Route::post('/orders/{order}/complete', [ProductionController::class, 'complete'])->name('orders.complete');
 
     // Profil Pengguna
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
