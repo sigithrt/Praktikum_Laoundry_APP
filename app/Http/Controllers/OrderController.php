@@ -1,0 +1,186 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\CreateOrder;
+use App\Http\Requests\OrderRequest;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\Service;
+use App\Services\BranchContext;
+use App\Services\PricingService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class OrderController extends Controller
+{
+    public function __construct(
+        protected BranchContext $branchContext,
+        protected PricingService $pricingService
+    ) {}
+
+    public function index(Request $request): View
+    {
+        $branch = $this->branchContext->getActiveBranch();
+
+        $query = Order::with(['customer', 'creator'])
+            ->withCount('items')
+            ->where('branch_id', $branch->id)
+            ->latest('received_at')
+            ->latest('id');
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('date_from')) {
+            $query->whereDate('received_at', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('received_at', '<=', $request->date_to);
+        }
+
+        if ($request->filled('q')) {
+            $search = trim((string) $request->q);
+            $query->where(function ($q) use ($search) {
+                $q->where('order_number', 'like', "%{$search}%")
+                  ->orWhereHas('customer', function ($cq) use ($search) {
+                      $cq->where('name', 'like', "%{$search}%")
+                         ->orWhere('phone', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $orders = $query->paginate(20)->withQueryString();
+
+        $statuses = [
+            'all' => 'Semua Status',
+            'received' => 'Diterima',
+            'processing' => 'Diproses',
+            'ready' => 'Siap Diambil',
+            'completed' => 'Selesai',
+            'cancelled' => 'Dibatalkan',
+        ];
+
+        return view('orders.index', compact('orders', 'statuses', 'branch'));
+    }
+
+    public function create(Request $request): View
+    {
+        $this->authorizeCashierOrAdmin($request);
+
+        $branch = $this->branchContext->getActiveBranch();
+
+        $services = Service::with('category')
+            ->where('is_active', true)
+            ->orderBy('category_id')
+            ->orderBy('name')
+            ->get();
+
+        $today = now($branch->timezone ?? 'Asia/Makassar')->toDateString();
+
+        // Harga efektif cabang hanya untuk estimasi tampilan POS; server tetap menghitung ulang saat store
+        $servicePayload = $services->map(function (Service $service) use ($branch, $today) {
+            return [
+                'id' => $service->id,
+                'code' => $service->code,
+                'name' => $service->name,
+                'category' => $service->category?->name ?? '-',
+                'unit' => $service->unit,
+                'effective_price' => $this->pricingService->priceFor($branch->id, $service->id, $today),
+                'minimum_quantity' => (float) $service->minimum_quantity,
+                'quantity_step' => (float) $service->quantity_step,
+                'estimated_hours' => (int) $service->estimated_hours,
+            ];
+        })->values();
+
+        $customers = Customer::orderBy('name')->get(['id', 'name', 'phone', 'type']);
+
+        return view('orders.create', compact('branch', 'services', 'servicePayload', 'customers'));
+    }
+
+    public function store(OrderRequest $request, CreateOrder $createOrder): RedirectResponse
+    {
+        $branch = $this->branchContext->getActiveBranch();
+
+        try {
+            $order = $createOrder->execute($branch, $request->user(), $request->validated());
+        } catch (\InvalidArgumentException $e) {
+            return back()->withInput()->withErrors(['items' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('status', "Order {$order->order_number} berhasil dibuat.");
+    }
+
+    public function show(Order $order): View
+    {
+        $branch = $this->branchContext->getActiveBranch();
+
+        if ($order->branch_id !== $branch->id) {
+            abort(403, 'Anda tidak memiliki akses ke order cabang lain.');
+        }
+
+        $order->load(['customer', 'items.service', 'creator', 'branch']);
+
+        return view('orders.show', compact('order', 'branch'));
+    }
+
+    public function cancel(Request $request, Order $order): RedirectResponse
+    {
+        $this->authorizeCashierOrAdmin($request);
+
+        $branch = $this->branchContext->getActiveBranch();
+
+        if ($order->branch_id !== $branch->id) {
+            abort(403, 'Anda tidak memiliki akses ke order cabang lain.');
+        }
+
+        $validated = $request->validate([
+            'cancel_reason' => ['required', 'string', 'max:1000'],
+        ], [
+            'cancel_reason.required' => 'Alasan pembatalan wajib diisi.',
+        ]);
+
+        if (! in_array($order->status, ['received', 'processing'], true)) {
+            return back()->withErrors(['cancel_reason' => 'Order tidak dapat dibatalkan pada status saat ini.']);
+        }
+
+        $order->update([
+            'status' => 'cancelled',
+            'cancelled_at' => now(),
+            'cancel_reason' => $validated['cancel_reason'],
+        ]);
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('status', "Order {$order->order_number} berhasil dibatalkan.");
+    }
+
+    public function receipt(Request $request, Order $order): View
+    {
+        $branch = $this->branchContext->getActiveBranch();
+
+        if ($order->branch_id !== $branch->id) {
+            abort(403, 'Anda tidak memiliki akses ke order cabang lain.');
+        }
+
+        $paper = $request->query('paper') === '80' ? '80' : '58';
+
+        $order->load(['customer', 'items', 'creator', 'branch']);
+
+        return view('orders.receipt', compact('order', 'paper'));
+    }
+
+    protected function authorizeCashierOrAdmin(Request $request): void
+    {
+        $user = $request->user();
+
+        if (! ($user && ($user->isOwner() || $user->isAdminCabang() || $user->isKasir()))) {
+            abort(403, 'Hanya kasir, admin cabang, atau owner yang dapat melakukan transaksi order.');
+        }
+    }
+}

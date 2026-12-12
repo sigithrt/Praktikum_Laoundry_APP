@@ -137,20 +137,18 @@
                         <span>Metode Bayar</span>
                     </a>
 
-                    <!-- Section: Operasional (Tahap Selanjutnya) -->
+                    <!-- Section: Operasional -->
                     <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                         Operasional Laundry
                     </div>
 
-                    <div class="flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-500 hover:bg-slate-800/40 cursor-not-allowed">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                            <span>Order & POS</span>
-                        </div>
-                        <span class="text-[9px] bg-indigo-950 text-indigo-400 ring-1 ring-indigo-800 px-1.5 py-0.5 rounded-md font-bold">Tahap 3</span>
-                    </div>
+                    <a href="{{ route('orders.index') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition group {{ request()->routeIs('orders.*') ? 'bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-100' }}">
+                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('orders.*') ? 'text-white' : 'text-slate-400 group-hover:text-indigo-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Order &amp; POS</span>
+                    </a>
 
                     <div class="flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-500 hover:bg-slate-800/40 cursor-not-allowed">
                         <div class="flex items-center gap-3">
