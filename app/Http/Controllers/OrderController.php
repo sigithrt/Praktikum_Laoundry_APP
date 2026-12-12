@@ -6,11 +6,13 @@ use App\Actions\CreateOrder;
 use App\Http\Requests\OrderRequest;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Models\Service;
 use App\Services\BranchContext;
 use App\Services\PricingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -124,9 +126,20 @@ class OrderController extends Controller
             abort(403, 'Anda tidak memiliki akses ke order cabang lain.');
         }
 
-        $order->load(['customer', 'items.service', 'items.statusHistories.changedBy', 'creator', 'branch']);
+        $order->load([
+            'customer',
+            'items.service',
+            'items.statusHistories.changedBy',
+            'payments.paymentMethod',
+            'payments.receiver',
+            'creator',
+            'branch',
+        ]);
 
-        return view('orders.show', compact('order', 'branch'));
+        $paymentMethods = PaymentMethod::where('is_active', true)->orderBy('id')->get();
+        $idempotencyKey = (string) Str::uuid();
+
+        return view('orders.show', compact('order', 'branch', 'paymentMethods', 'idempotencyKey'));
     }
 
     public function cancel(Request $request, Order $order): RedirectResponse

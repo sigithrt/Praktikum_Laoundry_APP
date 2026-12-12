@@ -158,15 +158,13 @@
                         <span>Antrean Produksi</span>
                     </a>
 
-                    <div class="flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-500 hover:bg-slate-800/40 cursor-not-allowed">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span>Kas & Kasir</span>
-                        </div>
-                        <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded-md font-bold">Tahap 5</span>
-                    </div>
+                    <a href="{{ route('cash-sessions.index') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition group {{ request()->routeIs('cash-sessions.*') ? 'bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-100' }}">
+                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('cash-sessions.*') ? 'text-white' : 'text-slate-400 group-hover:text-indigo-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Kas &amp; Kasir</span>
+                    </a>
 
                     <div class="flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-500 hover:bg-slate-800/40 cursor-not-allowed">
                         <div class="flex items-center gap-3">

@@ -214,13 +214,24 @@
                             <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-200/60 px-2 py-0.5 rounded-md">Selesai</span>
                         </div>
 
-                        <div class="flex items-center gap-3 p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/80">
-                            <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
-                                5
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                ✓
                             </div>
                             <div class="flex-1 min-w-0">
-                                <div class="text-xs font-bold text-indigo-950">Tahap 5: Pembayaran &amp; Sesi Kasir</div>
-                                <div class="text-[11px] text-indigo-700">RecordPayment idempotent, DP/pelunasan, buka &amp; tutup kasir</div>
+                                <div class="text-xs font-bold text-emerald-950">Tahap 5: Pembayaran &amp; Sesi Kasir</div>
+                                <div class="text-[11px] text-emerald-800">RecordPayment idempotent, DP/pelunasan, buka &amp; tutup kasir</div>
+                            </div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-200/60 px-2 py-0.5 rounded-md">Selesai</span>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/80">
+                            <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                6
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-xs font-bold text-indigo-950">Tahap 6: Laporan &amp; Dashboard Konsolidasi</div>
+                                <div class="text-[11px] text-indigo-700">Omzet order vs kas diterima, piutang, ekspor CSV</div>
                             </div>
                             <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-200/60 px-2 py-0.5 rounded-md animate-pulse">Berikutnya</span>
                         </div>

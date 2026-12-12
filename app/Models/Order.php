@@ -57,6 +57,11 @@ class Order extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderByDesc('paid_at')->orderByDesc('id');
+    }
+
     public function remainingAmount(): int
     {
         return max(0, (int) $this->total_amount - (int) $this->paid_amount);
@@ -80,5 +85,32 @@ class Order extends Model
     public function isCompleted(): bool
     {
         return $this->status === 'completed';
+    }
+
+    /**
+     * Hitung ulang paid_amount dan payment_status berdasarkan seluruh pembayaran valid.
+     * Harus dipanggil dari dalam transaksi dengan lockForUpdate pada baris order ini.
+     */
+    public function recalculatePaymentTotals(): void
+    {
+        $validPaid = (int) Payment::withoutBranchScope()
+            ->where('order_id', $this->id)
+            ->where('status', 'valid')
+            ->sum('amount');
+
+        $totalAmount = (int) $this->total_amount;
+
+        if ($validPaid <= 0) {
+            $paymentStatus = 'unpaid';
+        } elseif ($validPaid < $totalAmount) {
+            $paymentStatus = 'partial';
+        } else {
+            $paymentStatus = 'paid';
+        }
+
+        $this->update([
+            'paid_amount'    => $validPaid,
+            'payment_status' => $paymentStatus,
+        ]);
     }
 }
