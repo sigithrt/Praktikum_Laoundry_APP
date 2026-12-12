@@ -166,15 +166,15 @@
                         <span>Kas &amp; Kasir</span>
                     </a>
 
-                    <div class="flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-500 hover:bg-slate-800/40 cursor-not-allowed">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    @if (Auth::user()->isOwner() || Auth::user()->isAdminCabang())
+                        <a href="{{ route('reports.index') }}"
+                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition group {{ request()->routeIs('reports.*') ? 'bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-100' }}">
+                            <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('reports.*') ? 'text-white' : 'text-slate-400 group-hover:text-indigo-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                             </svg>
-                            <span>Laporan & Omzet</span>
-                        </div>
-                        <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded-md font-bold">Tahap 6</span>
-                    </div>
+                            <span>Laporan &amp; Omzet</span>
+                        </a>
+                    @endif
                 </nav>
 
                 <!-- Footer User Info -->

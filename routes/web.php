@@ -4,11 +4,13 @@ use App\Http\Controllers\BranchController;
 use App\Http\Controllers\BranchPriceController;
 use App\Http\Controllers\CashSessionController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,9 +19,7 @@ Route::get('/', function () {
 });
 
 Route::middleware(['auth', 'branch.active'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::post('/branch/switch', [BranchController::class, 'switch'])->name('branch.switch');
 
@@ -57,6 +57,10 @@ Route::middleware(['auth', 'branch.active'])->group(function () {
     Route::get('/cash-sessions', [CashSessionController::class, 'index'])->name('cash-sessions.index');
     Route::post('/cash-sessions/open', [CashSessionController::class, 'open'])->name('cash-sessions.open');
     Route::post('/cash-sessions/{cashSession}/close', [CashSessionController::class, 'close'])->name('cash-sessions.close');
+
+    // Laporan & Ekspor CSV
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
 
     // Profil Pengguna
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
