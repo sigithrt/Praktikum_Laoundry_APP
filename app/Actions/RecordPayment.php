@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Services\OrderNumberService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,8 @@ use Illuminate\Support\Facades\DB;
 class RecordPayment
 {
     public function __construct(
-        private OrderNumberService $orderNumberService
+        private OrderNumberService $orderNumberService,
+        private AuditLogger $auditLogger,
     ) {}
 
     /**
@@ -113,6 +115,23 @@ class RecordPayment
 
             // 6. Hitung ulang paid_amount dan payment_status order
             $lockedOrder->recalculatePaymentTotals();
+            $lockedOrder->refresh();
+
+            $this->auditLogger->log(
+                'payment.recorded',
+                $payment,
+                null,
+                [
+                    'payment_number' => $payment->payment_number,
+                    'order_id'       => $lockedOrder->id,
+                    'order_number'   => $lockedOrder->order_number,
+                    'amount'         => $amount,
+                    'method'         => $paymentMethod->name,
+                    'payment_status' => $lockedOrder->payment_status,
+                ],
+                $branch->id,
+                $receiver
+            );
 
             return $payment->load(['paymentMethod', 'receiver', 'order']);
         });

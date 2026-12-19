@@ -6,6 +6,7 @@ use App\Http\Requests\BranchServicePriceRequest;
 use App\Models\Branch;
 use App\Models\BranchServicePrice;
 use App\Models\Service;
+use App\Services\AuditLogger;
 use App\Services\BranchContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,12 +42,19 @@ class BranchPriceController extends Controller
         return view('branch_prices.index', compact('branchPrices', 'branches', 'services', 'branchId'));
     }
 
-    public function store(BranchServicePriceRequest $request): RedirectResponse
+    public function store(BranchServicePriceRequest $request, AuditLogger $auditLogger): RedirectResponse
     {
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
 
-        BranchServicePrice::updateOrCreate(
+        $existing = BranchServicePrice::where('branch_id', $data['branch_id'])
+            ->where('service_id', $data['service_id'])
+            ->where('effective_from', $data['effective_from'])
+            ->first();
+
+        $oldValues = $existing ? ['price' => (int) $existing->price, 'is_active' => (bool) $existing->is_active] : null;
+
+        $branchPrice = BranchServicePrice::updateOrCreate(
             [
                 'branch_id' => $data['branch_id'],
                 'service_id' => $data['service_id'],
@@ -55,27 +63,53 @@ class BranchPriceController extends Controller
             $data
         );
 
+        $auditLogger->log(
+            'branch_price.saved',
+            $branchPrice,
+            $oldValues,
+            ['price' => (int) $branchPrice->price, 'effective_from' => (string) $branchPrice->effective_from, 'is_active' => (bool) $branchPrice->is_active],
+            (int) $branchPrice->branch_id
+        );
+
         return back()->with('status', 'Harga khusus cabang berhasil disimpan.');
     }
 
-    public function update(BranchServicePriceRequest $request, BranchServicePrice $branchPrice): RedirectResponse
+    public function update(BranchServicePriceRequest $request, BranchServicePrice $branchPrice, AuditLogger $auditLogger): RedirectResponse
     {
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
 
+        $oldValues = ['price' => (int) $branchPrice->price, 'is_active' => (bool) $branchPrice->is_active];
         $branchPrice->update($data);
+
+        $auditLogger->log(
+            'branch_price.updated',
+            $branchPrice,
+            $oldValues,
+            ['price' => (int) $branchPrice->price, 'is_active' => (bool) $branchPrice->is_active],
+            (int) $branchPrice->branch_id
+        );
 
         return back()->with('status', 'Harga cabang berhasil diperbarui.');
     }
 
-    public function toggle(BranchServicePrice $branchPrice): RedirectResponse
+    public function toggle(BranchServicePrice $branchPrice, AuditLogger $auditLogger): RedirectResponse
     {
         $user = auth()->user();
         if (! $user->hasBranchAccess($branchPrice->branch_id)) {
             abort(403, 'Anda tidak memiliki akses ke cabang ini.');
         }
 
-        $branchPrice->update(['is_active' => ! $branchPrice->is_active]);
+        $oldActive = (bool) $branchPrice->is_active;
+        $branchPrice->update(['is_active' => ! $oldActive]);
+
+        $auditLogger->log(
+            'branch_price.toggled',
+            $branchPrice,
+            ['is_active' => $oldActive],
+            ['is_active' => (bool) $branchPrice->is_active],
+            (int) $branchPrice->branch_id
+        );
 
         $statusText = $branchPrice->is_active ? 'diaktifkan' : 'dinonaktifkan';
 

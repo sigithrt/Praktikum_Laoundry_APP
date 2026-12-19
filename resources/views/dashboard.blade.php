@@ -220,8 +220,12 @@
                             <span class="font-bold text-emerald-950">Tahap 6: Laporan &amp; Dashboard Konsolidasi</span>
                             <span class="text-[10px] font-bold uppercase text-emerald-700 bg-emerald-200/60 px-2 py-0.5 rounded-md">Selesai</span>
                         </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
+                            <span class="font-bold text-emerald-950">Tahap 7: Keamanan, Policy/Gate, Audit Log &amp; Komplain</span>
+                            <span class="text-[10px] font-bold uppercase text-emerald-700 bg-emerald-200/60 px-2 py-0.5 rounded-md">Selesai</span>
+                        </div>
                         <div class="flex items-center justify-between p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/80">
-                            <span class="font-bold text-indigo-950">Tahap 7: Keamanan, Audit Log, Komplain &amp; Pengujian</span>
+                            <span class="font-bold text-indigo-950">Tahap 8: Staging, Backup/Restore, UAT &amp; Dokumentasi</span>
                             <span class="text-[10px] font-bold uppercase text-indigo-700 bg-indigo-200/60 px-2 py-0.5 rounded-md animate-pulse">Berikutnya</span>
                         </div>
                     </div>

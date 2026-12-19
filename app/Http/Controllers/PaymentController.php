@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Services\BranchContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class PaymentController extends Controller
 {
@@ -19,6 +20,8 @@ class PaymentController extends Controller
 
     public function store(RecordPaymentRequest $request, Order $order, RecordPayment $recordPayment): RedirectResponse
     {
+        Gate::authorize('payments.create', $order);
+
         $branch = $this->branchContext->getActiveBranch();
 
         if ($order->branch_id !== $branch->id) {

@@ -3,16 +3,14 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class OrderRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        // Hanya kasir, admin_cabang, dan owner yang bisa membuat order
-        return $user && ($user->isOwner() || $user->isAdminCabang() || $user->isKasir());
+        return Gate::allows('orders.create');
     }
 
     public function rules(): array

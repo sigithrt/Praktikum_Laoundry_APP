@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ServiceRequest;
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Services\AuditLogger;
 use App\Services\BranchContext;
 use App\Services\PricingService;
 use Illuminate\Http\RedirectResponse;
@@ -72,12 +73,25 @@ class ServiceController extends Controller
         return view('services.edit', compact('service', 'categories'));
     }
 
-    public function update(ServiceRequest $request, Service $service): RedirectResponse
+    public function update(ServiceRequest $request, Service $service, AuditLogger $auditLogger): RedirectResponse
     {
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
 
+        $oldPrice = (int) $service->base_price;
+        $oldActive = (bool) $service->is_active;
+
         $service->update($data);
+
+        if ($oldPrice !== (int) $service->base_price || $oldActive !== (bool) $service->is_active) {
+            $auditLogger->log(
+                'service.price_updated',
+                $service,
+                ['base_price' => $oldPrice, 'is_active' => $oldActive],
+                ['base_price' => (int) $service->base_price, 'is_active' => (bool) $service->is_active],
+                $this->branchContext->getActiveBranchId()
+            );
+        }
 
         return redirect()->route('services.index')->with('status', 'Data layanan berhasil diperbarui.');
     }

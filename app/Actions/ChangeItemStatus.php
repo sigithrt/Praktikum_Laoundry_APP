@@ -7,11 +7,15 @@ use App\Models\ItemStatusHistory;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ChangeItemStatus
 {
+    public function __construct(
+        private AuditLogger $auditLogger
+    ) {}
     /**
      * Peta transisi status item produksi yang diizinkan.
      *
@@ -113,8 +117,31 @@ class ChangeItemStatus
                 $newOrderStatus = 'processing';
             }
 
+            $oldOrderStatus = $order->status;
             if ($order->status !== $newOrderStatus) {
                 $order->update(['status' => $newOrderStatus]);
+
+                if (in_array($newOrderStatus, ['ready', 'completed'], true) || $oldOrderStatus === 'ready') {
+                    $this->auditLogger->log(
+                        'order.status_changed',
+                        $order,
+                        ['status' => $oldOrderStatus],
+                        ['status' => $newOrderStatus, 'order_number' => $order->order_number],
+                        $branch->id,
+                        $actor
+                    );
+                }
+            }
+
+            if (in_array($toStatus, ['ready', 'problem'], true)) {
+                $this->auditLogger->log(
+                    'item.important_status',
+                    $lockedItem,
+                    ['status' => $fromStatus],
+                    ['status' => $toStatus, 'note' => $note, 'order_id' => $order->id],
+                    $branch->id,
+                    $actor
+                );
             }
 
             return $lockedItem->fresh(['order', 'statusHistories.changedBy']);

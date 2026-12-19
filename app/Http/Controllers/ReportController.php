@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Services\BranchContext;
 use App\Services\ReportService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -127,11 +128,7 @@ class ReportController extends Controller
 
     protected function authorizeReportViewer(Request $request): void
     {
-        $user = $request->user();
-
-        if (! ($user && ($user->isOwner() || $user->isAdminCabang()))) {
-            abort(403, 'Hanya owner atau admin cabang yang dapat mengakses laporan.');
-        }
+        Gate::authorize('reports.export');
     }
 
     /**

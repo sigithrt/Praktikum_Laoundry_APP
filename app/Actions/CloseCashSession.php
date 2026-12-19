@@ -5,11 +5,15 @@ namespace App\Actions;
 use App\Models\Branch;
 use App\Models\CashSession;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class CloseCashSession
 {
+    public function __construct(
+        private AuditLogger $auditLogger
+    ) {}
     public function execute(Branch $branch, CashSession $session, User $actor, int $actualCash): CashSession
     {
         if ($actualCash < 0) {
@@ -46,6 +50,21 @@ class CloseCashSession
                 'difference_amount' => $differenceAmount,
                 'status'            => 'closed',
             ]);
+
+            $this->auditLogger->log(
+                'cash_session.closed',
+                $lockedSession,
+                ['status' => 'open'],
+                [
+                    'status'            => 'closed',
+                    'opening_cash'      => (int) $lockedSession->opening_cash,
+                    'expected_cash'     => $expectedCash,
+                    'actual_cash'       => $actualCash,
+                    'difference_amount' => $differenceAmount,
+                ],
+                $branch->id,
+                $actor
+            );
 
             return $lockedSession->fresh(['user']);
         });

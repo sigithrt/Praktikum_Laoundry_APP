@@ -62,6 +62,11 @@ class Order extends Model
         return $this->hasMany(Payment::class)->orderByDesc('paid_at')->orderByDesc('id');
     }
 
+    public function complaints(): HasMany
+    {
+        return $this->hasMany(Complaint::class)->latest('id');
+    }
+
     public function remainingAmount(): int
     {
         return max(0, (int) $this->total_amount - (int) $this->paid_amount);

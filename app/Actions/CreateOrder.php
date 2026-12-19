@@ -7,6 +7,7 @@ use App\Models\ItemStatusHistory;
 use App\Models\Order;
 use App\Models\Service;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Services\OrderNumberService;
 use App\Services\PricingService;
 use Carbon\Carbon;
@@ -17,6 +18,7 @@ class CreateOrder
     public function __construct(
         private OrderNumberService $orderNumberService,
         private PricingService $pricingService,
+        private AuditLogger $auditLogger,
     ) {}
 
     /**
@@ -132,6 +134,22 @@ class CreateOrder
                     'changed_by'    => $creator->id,
                     'created_at'    => $now,
                 ]);
+            }
+
+            if ($discountAmount > 0) {
+                $this->auditLogger->log(
+                    'order.discount_applied',
+                    $order,
+                    ['discount_amount' => 0],
+                    [
+                        'order_number'    => $order->order_number,
+                        'subtotal'        => $orderSubtotal,
+                        'discount_amount' => $discountAmount,
+                        'total_amount'    => $totalAmount,
+                    ],
+                    $branch->id,
+                    $creator
+                );
             }
 
             return $order->load(['customer', 'items', 'creator', 'branch']);

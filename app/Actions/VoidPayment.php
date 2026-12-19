@@ -7,16 +7,21 @@ use App\Models\CashSession;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 
 class VoidPayment
 {
+    public function __construct(
+        private AuditLogger $auditLogger
+    ) {}
+
     /**
      * Batalkan (void) pembayaran tanpa menghapus fisik, lalu hitung ulang status bayar order.
      */
     public function execute(Branch $branch, Payment $payment, User $actor): Payment
     {
-        return DB::transaction(function () use ($branch, $payment) {
+        return DB::transaction(function () use ($branch, $payment, $actor) {
             $lockedOrder = Order::withoutBranchScope()
                 ->where('id', $payment->order_id)
                 ->lockForUpdate()
@@ -44,6 +49,21 @@ class VoidPayment
 
             $lockedPayment->update(['status' => 'void']);
             $lockedOrder->recalculatePaymentTotals();
+            $lockedOrder->refresh();
+
+            $this->auditLogger->log(
+                'payment.voided',
+                $lockedPayment,
+                ['status' => 'valid', 'amount' => (int) $lockedPayment->amount],
+                [
+                    'status'         => 'void',
+                    'payment_number' => $lockedPayment->payment_number,
+                    'order_number'   => $lockedOrder->order_number,
+                    'payment_status' => $lockedOrder->payment_status,
+                ],
+                $branch->id,
+                $actor
+            );
 
             return $lockedPayment->fresh(['paymentMethod', 'receiver', 'order']);
         });

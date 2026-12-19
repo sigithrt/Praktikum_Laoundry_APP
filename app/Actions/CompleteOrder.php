@@ -6,17 +6,22 @@ use App\Models\Branch;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 
 class CompleteOrder
 {
+    public function __construct(
+        private AuditLogger $auditLogger
+    ) {}
+
     /**
      * Tandai order telah diserahterimakan ke pelanggan (status = completed).
      * Hanya diizinkan jika seluruh item berstatus ready dan order berstatus ready.
      */
     public function execute(Branch $branch, Order $order, User $actor): Order
     {
-        return DB::transaction(function () use ($branch, $order) {
+        return DB::transaction(function () use ($branch, $order, $actor) {
             $lockedOrder = Order::withoutBranchScope()
                 ->where('id', $order->id)
                 ->lockForUpdate()
@@ -42,7 +47,17 @@ class CompleteOrder
                 );
             }
 
+            $oldStatus = $lockedOrder->status;
             $lockedOrder->update(['status' => 'completed']);
+
+            $this->auditLogger->log(
+                'order.completed',
+                $lockedOrder,
+                ['status' => $oldStatus],
+                ['status' => 'completed', 'order_number' => $lockedOrder->order_number],
+                $branch->id,
+                $actor
+            );
 
             return $lockedOrder->fresh(['customer', 'items', 'creator', 'branch']);
         });
