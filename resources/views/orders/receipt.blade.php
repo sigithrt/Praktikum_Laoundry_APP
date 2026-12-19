@@ -71,8 +71,14 @@
 
         .row {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
-            gap: 6px;
+            gap: 4px;
+        }
+
+        .row > span:last-child {
+            text-align: right;
+            overflow-wrap: anywhere;
         }
 
         .item {
@@ -97,7 +103,8 @@
                 display: none !important;
             }
             .receipt {
-                width: 100%;
+                width: {{ $paper === '80' ? '74mm' : '54mm' }};
+                max-width: 100%;
                 margin: 0;
                 padding: 0;
                 box-shadow: none;
